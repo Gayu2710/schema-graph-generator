@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Graph Map Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.25.0/cytoscape.min.js"></script>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        button { padding: 8px 12px; margin: 10px 0; cursor: pointer; }
+        #cy { width: 100%; height: 600px; border: 1px solid #ccc; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<h1>Graph Map Generator</h1>
+
+<button onclick="run()">Generate Graph</button>
+
+<div id="cy"></div>
+
+<script>
+async function run() {
+    // Trigger schema extraction + Neo4j push
+    const runRes = await fetch("http://127.0.0.1:8001/run", {
+        method: "POST"
+    });
+    const runData = await runRes.json();
+    alert(runData.summary);
+
+    // Fetch graph data for visualization
+    const graphRes = await fetch("http://127.0.0.1:8001/graph_data");
+    const data = await graphRes.json();
+
+    const elements = [];
+
+    // Add nodes
+    data.nodes.forEach(n => elements.push({ data: { id: n.name, label: n.name } }));
+
+    // Add edges
+    data.edges.forEach(e => elements.push({ data: { source: e.source, target: e.target } }));
+
+    // Initialize Cytoscape
+    cytoscape({
+        container: document.getElementById('cy'),
+        elements: elements,
+        style: [
+            { selector: 'node', style: { 'label': 'data(label)', 'background-color': '#0074D9', 'color': '#fff', 'text-valign': 'center', 'text-halign': 'center' } },
+            { selector: 'edge', style: { 'line-color': '#ccc', 'width': 2, 'target-arrow-shape': 'triangle', 'target-arrow-color': '#ccc' } }
+        ],
+        layout: { name: 'cose' }
+    });
+}
+</script>
+
+</body>
+</html>
+
