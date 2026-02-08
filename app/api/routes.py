@@ -84,9 +84,9 @@ def export_graph():
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-@router.post("/graph/query")
+#@router.post("/graph/query")
 
-def query_graph(payload: dict):
+#def query_graph(payload: dict):
 
     try:
         question = payload.get("question")
